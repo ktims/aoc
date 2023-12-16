@@ -1,6 +1,6 @@
 use std::fs::File;
 use std::io::{BufRead, BufReader, Lines};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 // BOILERPLATE
 type InputIter = Lines<BufReader<File>>;
