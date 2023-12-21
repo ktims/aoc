@@ -7,5 +7,7 @@ edition = "2021"
 
 [dependencies]
 indicatif = "0.17.7"
-petgraph = "0.6.4"
+polyfit-rs = "0.2.1"
+primes = "0.3.0"
 rayon = "1.8.0"
+test-case = "3.3.1"
