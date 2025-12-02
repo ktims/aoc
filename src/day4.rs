@@ -1,4 +1,4 @@
-use std::{io::BufRead, ops::RangeInclusive};
+use std::ops::RangeInclusive;
 
 use aoc_runner_derive::{aoc, aoc_generator};
 
