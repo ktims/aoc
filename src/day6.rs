@@ -42,7 +42,7 @@ fn part2(input: &[u8]) -> u64 {
                     return None;
                 }
             }
-            return Some(i + 14);
+            Some(i + 14)
         })
         .unwrap() as u64
 }

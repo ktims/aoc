@@ -8,9 +8,7 @@ struct Rucksack {
 
 impl From<&[u8]> for Rucksack {
     fn from(s: &[u8]) -> Self {
-        Self {
-            items: s.iter().cloned().collect(),
-        }
+        Self { items: s.to_vec() }
     }
 }
 
@@ -18,8 +16,8 @@ impl Display for Rucksack {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_fmt(format_args!(
             "{}{}",
-            String::from_utf8_lossy(&self.compartments()[0]),
-            String::from_utf8_lossy(&self.compartments()[1])
+            String::from_utf8_lossy(self.compartments()[0]),
+            String::from_utf8_lossy(self.compartments()[1])
         ))
     }
 }
@@ -31,13 +29,13 @@ impl Rucksack {
     }
     fn common(&self) -> u8 {
         for item in self.compartments()[0] {
-            if self.compartments()[1].contains(&item) {
+            if self.compartments()[1].contains(item) {
                 return *item;
             }
         }
         panic!("Common item not found");
     }
-    fn common_with<'a>(&self, other: &[u8]) -> impl Iterator<Item = u8> {
+    fn common_with(&self, other: &[u8]) -> impl Iterator<Item = u8> {
         self.compartments()
             .into_iter()
             .flatten()
@@ -47,9 +45,9 @@ impl Rucksack {
 }
 
 fn priority(c: u8) -> u8 {
-    if c >= b'A' && c <= b'Z' {
+    if c.is_ascii_uppercase() {
         c - b'A' + 27
-    } else if c >= b'a' && c <= b'z' {
+    } else if c.is_ascii_lowercase() {
         c - b'a' + 1
     } else {
         panic!("Invalid item {c}")
@@ -62,12 +60,12 @@ fn parse(input: &[u8]) -> Vec<Rucksack> {
 }
 
 #[aoc(day3, part1)]
-fn part1(input: &Vec<Rucksack>) -> u64 {
+fn part1(input: &[Rucksack]) -> u64 {
     input.iter().map(|sack| priority(sack.common()) as u64).sum()
 }
 
 #[aoc(day3, part2)]
-fn part2(input: &Vec<Rucksack>) -> u64 {
+fn part2(input: &[Rucksack]) -> u64 {
     let mut total = 0u64;
     for sacks in input.chunks(3) {
         let commons_1 = sacks[0].common_with(&sacks[1].items).unique().collect_vec();

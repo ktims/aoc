@@ -35,12 +35,12 @@ fn parse(input: &str) -> Vec<Pair> {
 }
 
 #[aoc(day4, part1)]
-fn part1(input: &Vec<Pair>) -> u64 {
+fn part1(input: &[Pair]) -> u64 {
     input.iter().filter(|p| p.fully_contained()).count() as u64
 }
 
 #[aoc(day4, part2)]
-fn part2(input: &Vec<Pair>) -> u64 {
+fn part2(input: &[Pair]) -> u64 {
     input.iter().filter(|p| p.overlaps()).count() as u64
 }
 
