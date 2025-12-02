@@ -1,6 +1,5 @@
 use aoc_runner_derive::{aoc, aoc_generator};
 use itertools::Itertools;
-use std::cmp::{max, min};
 use std::ops::RangeInclusive;
 
 #[aoc_generator(day2)]
