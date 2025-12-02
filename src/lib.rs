@@ -1,7 +1,8 @@
-mod day2;
 mod day1;
+mod day2;
+mod day3;
 use aoc_runner_derive::aoc_lib;
 
-pub mod day6;
+mod day6;
 
 aoc_lib! { year = 2022 }
