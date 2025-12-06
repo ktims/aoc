@@ -2,6 +2,8 @@ use num_traits::Signed;
 use std::fmt::Display;
 use std::ops::{Add, AddAssign};
 
+pub mod range;
+
 const POW10MAX: usize = u64::MAX.ilog10() as usize;
 pub const POW10: [u64; POW10MAX] = pow10_lut();
 
@@ -105,6 +107,7 @@ mod tests {
 
     #[test]
     fn test_pow10() {
+        #[allow(clippy::needless_range_loop)]
         for i in 0..POW10MAX {
             assert_eq!(POW10[i], 10u64.pow(i as u32))
         }
