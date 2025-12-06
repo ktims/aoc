@@ -6,20 +6,11 @@ version = "0.1.0"
 [dependencies]
 aoc-runner = "0.3.0"
 aoc-runner-derive = "0.3.0"
-atoi = "2.0.0"
-bitflags = "2.6.0"
 cached = "0.56.0"
-colored = "3.0.0"
 grid = {version = "0.1.0", path = "utils/grid"}
-indicatif = { version = "0.18.3", features = ["rayon"] }
 itertools = "0.14.0"
-lazy_static = "1.5.0"
 misc = {path = "utils/misc"}
-nom = "8.0.0"
-rayon = "1.10.0"
 regex = "1.11.1"
-rustc-hash = "2.1.0"
-thread_local = "1.1.8"
 
 [profile.release]
 lto = true
