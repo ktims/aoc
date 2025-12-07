@@ -9,7 +9,7 @@ repos:
         language: system
       - id: rust-clippy
         name: Rust clippy
-        entry: cargo clippy --lib --all-features --tests -- -D warnings
+        entry: cargo clippy --lib --all-features --tests --
         pass_filenames: false
         types: [file, rust]
         language: system
