@@ -1,6 +1,6 @@
 <!-- AOC TILES BEGIN -->
 <h1 align="center">
-  2025 - 14 ⭐ - Rust
+  2025 - 16 ⭐ - Rust
 </h1>
 <a href="src/day1.rs">
   <img src=".aoc_tiles/tiles/2025/01.png" width="161px">
@@ -22,5 +22,8 @@
 </a>
 <a href="src/day7.rs">
   <img src=".aoc_tiles/tiles/2025/07.png" width="161px">
+</a>
+<a href="src/day8.rs">
+  <img src=".aoc_tiles/tiles/2025/08.png" width="161px">
 </a>
 <!-- AOC TILES END -->
