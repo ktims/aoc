@@ -8,9 +8,12 @@ aoc-runner = "0.3.0"
 aoc-runner-derive = "0.3.0"
 cached = "0.56.0"
 grid = {version = "0.1.0", path = "utils/grid"}
+indicatif = { version = "0.18.3", features = ["rayon"] }
 itertools = "0.14.0"
 misc = {path = "utils/misc"}
+rayon = "1.11.0"
 regex = "1.11.1"
+rstest = "0.26.1"
 
 [profile.release]
 lto = true
