@@ -1,7 +1,4 @@
-use std::{
-    collections::{HashMap, HashSet},
-    fs::File,
-};
+use std::collections::HashMap;
 
 use aoc_runner_derive::{aoc, aoc_generator};
 use itertools::Itertools;
