@@ -1,10 +1,17 @@
-use aoc_runner_derive::aoc;
+use std::collections::HashMap;
+
+use aoc_runner_derive::{aoc, aoc_generator};
 use itertools::Itertools;
 
+#[aoc_generator(day1)]
+fn parse(input: &str) -> HashMap<u64, usize> {
+    input.lines().map(|l| l.parse::<u64>().unwrap()).counts()
+}
+
 #[aoc(day1, part1)]
-pub fn part1(input: &str) -> u64 {
-    let ids = input.lines().map(|l| l.parse::<u64>().unwrap()).counts();
-    ids.iter()
+pub fn part1(input: &HashMap<u64, usize>) -> u64 {
+    input
+        .iter()
         .sorted_by_key(|(_k, v)| *v)
         .rev()
         .take(3)
@@ -12,9 +19,9 @@ pub fn part1(input: &str) -> u64 {
 }
 
 #[aoc(day1, part2)]
-pub fn part2(input: &str) -> u64 {
-    let ids = input.lines().map(|l| l.parse::<u64>().unwrap()).counts();
-    ids.iter()
+pub fn part2(input: &HashMap<u64, usize>) -> u64 {
+    input
+        .iter()
         .sorted_by_key(|(_k, v)| *v)
         .take(3)
         .fold(1, |acc, (k, _v)| acc * k)
@@ -48,11 +55,11 @@ mod tests {
 
     #[test]
     fn problem1_example() {
-        assert_eq!(part1(EXAMPLE), 186276);
+        assert_eq!(part1(&parse(EXAMPLE)), 186276);
     }
 
     #[test]
     fn problem2_example() {
-        assert_eq!(part2(EXAMPLE), 193050);
+        assert_eq!(part2(&parse(EXAMPLE)), 193050);
     }
 }
