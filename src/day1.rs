@@ -13,7 +13,11 @@ pub fn part1(input: &str) -> u64 {
 
 #[aoc(day1, part2)]
 pub fn part2(input: &str) -> u64 {
-    0
+    let ids = input.lines().map(|l| l.parse::<u64>().unwrap()).counts();
+    ids.iter()
+        .sorted_by_key(|(_k, v)| *v)
+        .take(3)
+        .fold(1, |acc, (k, _v)| acc * k)
 }
 
 #[cfg(test)]
@@ -49,6 +53,6 @@ mod tests {
 
     #[test]
     fn problem2_example() {
-        assert_eq!(part2(EXAMPLE), 0);
+        assert_eq!(part2(EXAMPLE), 193050);
     }
 }
