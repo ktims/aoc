@@ -3,6 +3,6 @@
   2026 - 2 ⭐ - Rust
 </h1>
 <a href="src/day1.rs">
-  <img src=".aoc_tiles/tiles/2026/01.png" width="203px">
+  <img src=".aoc_tiles/tiles/2026/01.png" width="200">
 </a>
 <!-- AOC TILES END -->
