@@ -1,3 +1,4 @@
+mod day7;
 mod day4;
 mod day1;
 mod day2;
