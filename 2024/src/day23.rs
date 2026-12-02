@@ -84,7 +84,7 @@ impl Network {
             let new_p = FxHashSet::from_iter(p.intersection(&neighbours).copied());
             let new_x = FxHashSet::from_iter(x.intersection(&neighbours).copied());
 
-            results.extend(self.bron_kerbosch(new_r, new_p, new_x).into_iter());
+            results.extend(self.bron_kerbosch(new_r, new_p, new_x));
             p.remove(node);
             x.insert(*node);
         }
