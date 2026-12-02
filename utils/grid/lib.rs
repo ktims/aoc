@@ -412,6 +412,7 @@ impl<T: Clone + Eq + PartialEq + Debug> Grid<T> {
         }
     }
 
+    // Find the first instance of `needle` in self in storage order (row then col)
     pub fn find(&self, needle: &T) -> Option<Coord2d> {
         self.coord(
             self.data
