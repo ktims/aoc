@@ -238,8 +238,7 @@ fn part1(input: &str) -> i64 {
 fn part2(input: &str) -> i64 {
     let codes = parse(input);
     for i in 0..26 {
-        let res = codes.iter().map(|c| run_robots(c, i)).sum::<i64>();
-        println!("{i}: {res}");
+        codes.iter().map(|c| run_robots(c, i)).sum::<i64>();
     }
     0
 }

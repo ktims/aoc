@@ -1,5 +1,5 @@
 use aoc_runner_derive::aoc;
-use itertools::Itertools;
+// use itertools::Itertools;
 use std::io::BufRead;
 
 // PROBLEM 1 solution
@@ -14,11 +14,11 @@ fn part1(input: &[u8]) -> u64 {
                 && window[2..4].iter().all(|c| *c != window[1])
                 && window[2] != window[3]
             {
-                println!(
-                    "Unique window: {:?} at {}",
-                    window.iter().map(|c| *c as char).collect_vec(),
-                    i
-                );
+                // println!(
+                //     "Unique window: {:?} at {}",
+                //     window.iter().map(|c| *c as char).collect_vec(),
+                //     i
+                // );
                 Some(i + 4)
             } else {
                 None

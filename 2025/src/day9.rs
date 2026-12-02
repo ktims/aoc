@@ -26,7 +26,7 @@ fn part1(input: &[Coord2d]) -> u64 {
     input
         .iter()
         .tuple_combinations()
-        .inspect(|(a, b)| println!("{a} vs {b} = {}", a.x().abs_diff(b.x()) * a.y().abs_diff(b.y())))
+        // .inspect(|(a, b)| println!("{a} vs {b} = {}", a.x().abs_diff(b.x()) * a.y().abs_diff(b.y())))
         .map(|(a, b)| (a.x().abs_diff(b.x()) + 1) * (a.y().abs_diff(b.y()) + 1))
         .sorted_unstable()
         .next_back()

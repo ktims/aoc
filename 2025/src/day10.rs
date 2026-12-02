@@ -6,6 +6,7 @@ use std::{
 use aoc_runner_derive::{aoc, aoc_generator};
 use indicatif::{ProgressBar, ProgressStyle};
 use itertools::Itertools;
+use rayon::iter::{IntoParallelRefIterator, ParallelIterator};
 use regex::Regex;
 use wide::{CmpGt, i16x16};
 
