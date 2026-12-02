@@ -10,7 +10,7 @@ struct Instruction {
     to: usize,
 }
 
-fn run_machine(stacks: &mut Vec<VecDeque<u8>>, instructions: &Vec<Instruction>) {
+fn run_machine(stacks: &mut [VecDeque<u8>], instructions: &[Instruction]) {
     for inst in instructions {
         for _ in 0..inst.n {
             let moving = stacks[inst.from].pop_front().unwrap();
@@ -19,7 +19,7 @@ fn run_machine(stacks: &mut Vec<VecDeque<u8>>, instructions: &Vec<Instruction>) 
     }
 }
 
-fn run_machine2(stacks: &mut Vec<VecDeque<u8>>, instructions: &Vec<Instruction>) {
+fn run_machine2(stacks: &mut [VecDeque<u8>], instructions: &[Instruction]) {
     for inst in instructions {
         let mut moving = stacks[inst.from].split_off(inst.n);
         // semantics of split_off are opposite of what we want
@@ -42,7 +42,7 @@ fn parse(input: &str) -> (Vec<VecDeque<u8>>, Vec<Instruction>) {
     for line in input.lines() {
         match state {
             State::Stacks => {
-                for (stack, top) in line.as_bytes().chunks(4).into_iter().map(|s| s[1]).enumerate() {
+                for (stack, top) in line.as_bytes().chunks(4).map(|s| s[1]).enumerate() {
                     if top.is_ascii_digit() {
                         state = State::Ids
                     } else if top != b' ' {
@@ -51,7 +51,7 @@ fn parse(input: &str) -> (Vec<VecDeque<u8>>, Vec<Instruction>) {
                 }
             }
             State::Ids => {
-                if line == "" {
+                if line.is_empty() {
                     state = State::Instructions
                 }
             }
@@ -80,14 +80,14 @@ fn parse(input: &str) -> (Vec<VecDeque<u8>>, Vec<Instruction>) {
 #[aoc(day5, part1)]
 fn part1((stacks, instructions): &(Vec<VecDeque<u8>>, Vec<Instruction>)) -> String {
     let mut stacks = stacks.clone();
-    run_machine(&mut stacks, &instructions);
+    run_machine(&mut stacks, instructions);
     stacks.iter().map(|s| *s.front().unwrap() as char).join("")
 }
 
 #[aoc(day5, part2)]
 fn part2((stacks, instructions): &(Vec<VecDeque<u8>>, Vec<Instruction>)) -> String {
     let mut stacks = stacks.clone();
-    run_machine2(&mut stacks, &instructions);
+    run_machine2(&mut stacks, instructions);
     stacks.iter().map(|s| *s.front().unwrap() as char).join("")
 }
 
