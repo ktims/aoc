@@ -131,79 +131,79 @@
 <h1 align="center">
   2023 - 50 ⭐ - Rust
 </h1>
-<a href="2023/1/src/main.rs">
+<a href="2023/src/day1.rs">
   <img src=".aoc_tiles/tiles/2023/01.png" width="200">
 </a>
-<a href="2023/2/src/main.rs">
+<a href="2023/src/day2.rs">
   <img src=".aoc_tiles/tiles/2023/02.png" width="200">
 </a>
-<a href="2023/3/src/main.rs">
+<a href="2023/src/day3.rs">
   <img src=".aoc_tiles/tiles/2023/03.png" width="200">
 </a>
-<a href="2023/4/src/main.rs">
+<a href="2023/src/day4.rs">
   <img src=".aoc_tiles/tiles/2023/04.png" width="200">
 </a>
-<a href="2023/5/src/main.rs">
+<a href="2023/src/day5.rs">
   <img src=".aoc_tiles/tiles/2023/05.png" width="200">
 </a>
-<a href="2023/6/src/main.rs">
+<a href="2023/src/day6.rs">
   <img src=".aoc_tiles/tiles/2023/06.png" width="200">
 </a>
-<a href="2023/7/src/main.rs">
+<a href="2023/src/day7.rs">
   <img src=".aoc_tiles/tiles/2023/07.png" width="200">
 </a>
-<a href="2023/8/src/main.rs">
+<a href="2023/src/day8.rs">
   <img src=".aoc_tiles/tiles/2023/08.png" width="200">
 </a>
-<a href="2023/9/src/main.rs">
+<a href="2023/src/day9.rs">
   <img src=".aoc_tiles/tiles/2023/09.png" width="200">
 </a>
-<a href="2023/10/src/main.rs">
+<a href="2023/src/day10.rs">
   <img src=".aoc_tiles/tiles/2023/10.png" width="200">
 </a>
-<a href="2023/11/src/main.rs">
+<a href="2023/src/day11.rs">
   <img src=".aoc_tiles/tiles/2023/11.png" width="200">
 </a>
-<a href="2023/12/src/main.rs">
+<a href="2023/src/day12.rs">
   <img src=".aoc_tiles/tiles/2023/12.png" width="200">
 </a>
-<a href="2023/13/src/main.rs">
+<a href="2023/src/day13.rs">
   <img src=".aoc_tiles/tiles/2023/13.png" width="200">
 </a>
-<a href="2023/14/src/main.rs">
+<a href="2023/src/day14.rs">
   <img src=".aoc_tiles/tiles/2023/14.png" width="200">
 </a>
-<a href="2023/15/src/main.rs">
+<a href="2023/src/day15.rs">
   <img src=".aoc_tiles/tiles/2023/15.png" width="200">
 </a>
-<a href="2023/16/src/main.rs">
+<a href="2023/src/day16.rs">
   <img src=".aoc_tiles/tiles/2023/16.png" width="200">
 </a>
-<a href="2023/17/src/colormap.rs">
+<a href="2023/src/day17/colormap.rs">
   <img src=".aoc_tiles/tiles/2023/17.png" width="200">
 </a>
-<a href="2023/18/src/main.rs">
+<a href="2023/src/day18.rs">
   <img src=".aoc_tiles/tiles/2023/18.png" width="200">
 </a>
-<a href="2023/19/src/main.rs">
+<a href="2023/src/day19.rs">
   <img src=".aoc_tiles/tiles/2023/19.png" width="200">
 </a>
-<a href="2023/20/src/main.rs">
+<a href="2023/src/day20.rs">
   <img src=".aoc_tiles/tiles/2023/20.png" width="200">
 </a>
-<a href="2023/21/src/main.rs">
+<a href="2023/src/day21.rs">
   <img src=".aoc_tiles/tiles/2023/21.png" width="200">
 </a>
-<a href="2023/22/src/main.rs">
+<a href="2023/src/day22.rs">
   <img src=".aoc_tiles/tiles/2023/22.png" width="200">
 </a>
-<a href="2023/23/src/main.rs">
+<a href="2023/src/day23.rs">
   <img src=".aoc_tiles/tiles/2023/23.png" width="200">
 </a>
-<a href="2023/24/cheat.py">
+<a href="2023/day24_cheat.py">
   <img src=".aoc_tiles/tiles/2023/24.png" width="200">
 </a>
-<a href="2023/25/src/main.rs">
+<a href="2023/src/day25.rs">
   <img src=".aoc_tiles/tiles/2023/25.png" width="200">
 </a>
 <h1 align="center">

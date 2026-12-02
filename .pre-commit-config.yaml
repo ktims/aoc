@@ -14,6 +14,19 @@ repos:
         files: ^2022/.*\.(rs|toml)$
         pass_filenames: false
         language: system
+      - id: fmt-2023
+        name: Rust fmt (2023)
+        entry: sh -c 'cd 2023 && cargo fmt --all'
+        files: ^2023/
+        types: [rust]
+        pass_filenames: false
+        language: system
+      - id: clippy-2023
+        name: Rust clippy (2023)
+        entry: sh -c 'cd 2023 && cargo clippy --lib --all-features --tests --'
+        files: ^2023/.*\.(rs|toml)$
+        pass_filenames: false
+        language: system
       - id: fmt-2024
         name: Rust fmt (2024)
         entry: sh -c 'cd 2024 && cargo fmt --all'
