@@ -8,3 +8,4 @@ guesses
 agentfiles/
 **/.aoc_tiles/*
 !.aoc_tiles/tiles/
+/20*/notes/

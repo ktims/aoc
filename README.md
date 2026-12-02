@@ -1,6 +1,6 @@
 <!-- AOC TILES BEGIN -->
 <h1 align="center">
-  Advent of Code - 140/554 ⭐
+  Advent of Code - 142/554 ⭐
 </h1>
 <h1 align="center">
   2026 - 4 ⭐ - Rust
@@ -229,5 +229,14 @@
 </a>
 <a href="2022/src/day7.rs">
   <img src=".aoc_tiles/tiles/2022/07.png" width="200">
+</a>
+<h1 align="center">
+  2015 - 2 ⭐ - Rust
+</h1>
+<a href="None">
+  <img src=".aoc_tiles/tiles/2015/01.png" width="200">
+</a>
+<a href="2015/day2/src/main.rs">
+  <img src=".aoc_tiles/tiles/2015/02.png" width="200">
 </a>
 <!-- AOC TILES END -->
