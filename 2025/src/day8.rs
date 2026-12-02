@@ -12,9 +12,7 @@ fn squared_distance(a: &Junction, b: &Junction) -> u64 {
     // if a.pos == b.pos {
     //     0
     // } else {
-    (a.pos.0 - b.pos.0).pow(2) as u64
-        + (a.pos.1 - b.pos.1).pow(2) as u64
-        + (a.pos.2 - b.pos.2).pow(2) as u64
+    (a.pos.0 - b.pos.0).pow(2) as u64 + (a.pos.1 - b.pos.1).pow(2) as u64 + (a.pos.2 - b.pos.2).pow(2) as u64
     // }
 }
 
@@ -26,21 +24,14 @@ impl Junction {
 
 impl Display for Junction {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_fmt(format_args!(
-            "({},{},{})",
-            self.pos.0, self.pos.1, self.pos.2
-        ))
+        f.write_fmt(format_args!("({},{},{})", self.pos.0, self.pos.1, self.pos.2))
     }
 }
 
 impl From<&str> for Junction {
     fn from(value: &str) -> Self {
         Self {
-            pos: value
-                .split(',')
-                .map(|v| v.parse().unwrap())
-                .collect_tuple()
-                .unwrap(),
+            pos: value.split(',').map(|v| v.parse().unwrap()).collect_tuple().unwrap(),
         }
     }
 }

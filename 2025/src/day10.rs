@@ -37,10 +37,8 @@ impl MachineDefinition {
 
 impl From<&str> for MachineDefinition {
     fn from(value: &str) -> Self {
-        let parse_re = Regex::new(
-            r##"\[(?<desired>[.#]+)\] (?<buttons>(\([0-9,]+\) ?)+) \{(?<joltages>[0-9,]+)\}"##,
-        )
-        .unwrap();
+        let parse_re =
+            Regex::new(r##"\[(?<desired>[.#]+)\] (?<buttons>(\([0-9,]+\) ?)+) \{(?<joltages>[0-9,]+)\}"##).unwrap();
 
         let parts = parse_re.captures(value).unwrap();
         let joltages: [i16; 16] = parts["joltages"]
@@ -53,12 +51,7 @@ impl From<&str> for MachineDefinition {
 
         let buttons = parts["buttons"]
             .split_ascii_whitespace()
-            .map(|s| {
-                s[1..s.len() - 1]
-                    .split(',')
-                    .map(|n| n.parse().unwrap())
-                    .collect()
-            })
+            .map(|s| s[1..s.len() - 1].split(',').map(|n| n.parse().unwrap()).collect())
             .sorted_unstable_by_key(|s: &Vec<usize>| s.len())
             .rev()
             .collect_vec();
@@ -226,10 +219,7 @@ impl<'a> Ord for PressSet2<'a> {
 fn find_best(md: &MachineDefinition) -> usize {
     let m = md.create();
     let mut to_check = BinaryHeap::new();
-    to_check.push(PressSet {
-        presses: 0,
-        machine: m,
-    });
+    to_check.push(PressSet { presses: 0, machine: m });
 
     while let Some(candidate) = to_check.pop() {
         let cm = candidate.machine.clone();
@@ -300,11 +290,7 @@ fn part1(input: &[MachineDefinition]) -> u64 {
 
 #[aoc(day10, part2)]
 fn part2(input: &[MachineDefinition]) -> u64 {
-    input
-        .iter()
-        .map(find_best_jolts)
-        .map(|sol| sol as u64)
-        .sum()
+    input.iter().map(find_best_jolts).map(|sol| sol as u64).sum()
 }
 
 #[cfg(test)]

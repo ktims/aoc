@@ -99,10 +99,7 @@ fn parse(input: &str) -> Database {
         }
         if parsing_ranges {
             let (start, end) = line.split_once('-').unwrap();
-            fresh_ingredients.push(RangeInclusive::new(
-                start.parse().unwrap(),
-                end.parse().unwrap(),
-            ));
+            fresh_ingredients.push(RangeInclusive::new(start.parse().unwrap(), end.parse().unwrap()));
         } else {
             available_ingredients.push(line.parse().unwrap())
         }

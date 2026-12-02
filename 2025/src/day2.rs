@@ -155,9 +155,7 @@ fn generate_repeaters(r: &RangeInclusive<u64>, n: usize) -> Vec<u64> {
         let repetitions = n_digits / n;
         let decade = POW10[n_digits - n];
         for lhs in (r.start() / decade)..=(r.end() / decade) {
-            let repeater = (0..repetitions)
-                .map(|rep| lhs * POW10[rep * n])
-                .sum::<u64>();
+            let repeater = (0..repetitions).map(|rep| lhs * POW10[rep * n]).sum::<u64>();
             if r.contains(&repeater) {
                 invalids.push(repeater)
             }

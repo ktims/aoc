@@ -17,9 +17,7 @@ fn max_joltage(bank: Vec<u8>, n: usize) -> u64 {
     }
 
     (0..bank.len() - n + 1)
-        .map(|start| {
-            bank[start] as u64 * POW10[n - 1] + max_joltage(bank[start + 1..].to_vec(), n - 1)
-        })
+        .map(|start| bank[start] as u64 * POW10[n - 1] + max_joltage(bank[start + 1..].to_vec(), n - 1))
         .max()
         .unwrap()
 }
