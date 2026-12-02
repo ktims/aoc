@@ -2,6 +2,9 @@
 **/input
 flamegraph.svg
 perf.data*
+callgrind.out.*
 guesses
+.vscode/
+agentfiles/
 **/.aoc_tiles/*
 !.aoc_tiles/tiles/
