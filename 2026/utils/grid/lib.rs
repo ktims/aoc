@@ -60,38 +60,23 @@ pub trait AsCoord2d {
     }
 }
 
-impl<T: AsCoord2d> Sub<T> for &Coord2d {
-    type Output = Coord2d;
-    fn sub(self, rhs: T) -> Self::Output {
-        Coord2d {
-            x: self.x() - rhs.x(),
-            y: self.y() - rhs.y(),
+// Implements `lhs <op> rhs` for each listed lhs type, with any `AsCoord2d` on the right.
+macro_rules! impl_coord_op {
+    ($trait:ident, $method:ident, $op:tt; $($lhs:ty),+) => {$(
+        impl<T: AsCoord2d> $trait<T> for $lhs {
+            type Output = Coord2d;
+            fn $method(self, rhs: T) -> Coord2d {
+                Coord2d {
+                    x: self.x() $op rhs.x(),
+                    y: self.y() $op rhs.y(),
+                }
+            }
         }
-    }
+    )+};
 }
 
-impl<T: AsCoord2d> Add<T> for &Coord2d
-where
-    T: Copy,
-{
-    type Output = Coord2d;
-    fn add(self, rhs: T) -> Self::Output {
-        Coord2d {
-            x: self.x() + rhs.x(),
-            y: self.y() + rhs.y(),
-        }
-    }
-}
-
-impl<T: AsCoord2d + ?Sized> Add<&T> for Coord2d {
-    type Output = Coord2d;
-    fn add(self, rhs: &T) -> Self::Output {
-        Coord2d {
-            x: self.x() + rhs.x(),
-            y: self.y() + rhs.y(),
-        }
-    }
-}
+impl_coord_op!(Add, add, +; Coord2d, &Coord2d);
+impl_coord_op!(Sub, sub, -; Coord2d, &Coord2d);
 
 impl AsCoord2d for Coord2d {
     fn to_coord(self) -> Coord2d {
