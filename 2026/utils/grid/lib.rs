@@ -422,7 +422,7 @@ impl<T: Clone + Eq + PartialEq + Debug> Grid<T> {
         )
     }
     /// Get all of the coordinates having value `needle`
-    pub fn find_all<'a>(&'a self, needle: &'a T) -> impl DoubleEndedIterator<Item = Coord2d> + 'a {
+    pub fn find_all<'a>(&'a self, needle: &'a T) -> impl DoubleEndedIterator<Item = Coord2d> + Clone + 'a {
         self.data
             .iter()
             .enumerate()
