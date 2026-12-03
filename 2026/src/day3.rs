@@ -1,7 +1,7 @@
 use aoc_runner_derive::{aoc, aoc_generator};
-use grid::{AsCoord2d, Coord2d, Grid};
+use grid::{Coord2d, Grid};
 use itertools::Itertools;
-use std::{collections::BTreeSet, str::FromStr};
+use std::str::FromStr;
 
 #[aoc_generator(day3)]
 fn parse(input: &str) -> Grid<u8> {
