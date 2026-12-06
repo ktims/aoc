@@ -58,6 +58,12 @@ pub trait AsCoord2d {
     fn manhattan<T: AsCoord2d>(&self, other: &T) -> u64 {
         self.x().abs_diff(other.x()) + self.y().abs_diff(other.y())
     }
+    fn inv_coord(&self) -> Coord2d {
+        Coord2d {
+            x: self.y(),
+            y: self.x(),
+        }
+    }
 }
 
 // Implements `lhs <op> rhs` for each listed lhs type, with any `AsCoord2d` on the right.
@@ -604,6 +610,19 @@ impl Display for Grid<u8> {
         for y in 0..self.height() {
             for x in 0..self.width() {
                 f.write_fmt(format_args!("{}", *self.get(&(x as i64, y as i64)).unwrap() as char))?;
+            }
+            f.write_char('\n')?;
+        }
+        f.write_char('\n')
+    }
+}
+
+impl Display for Grid<usize> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        let maxlen = (self.data.iter().max().unwrap_or(&0).ilog10() + 1) as usize + 1;
+        for y in 0..self.height() {
+            for x in 0..self.width() {
+                f.write_fmt(format_args!("{:maxlen$}", *self.get(&(x as i64, y as i64)).unwrap()))?;
             }
             f.write_char('\n')?;
         }

@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 
 use aoc_runner_derive::{aoc, aoc_generator};
+use grid::{AsCoord2d, Coord2d, Grid};
 use itertools::Itertools;
 
 #[aoc_generator(day6)]
@@ -30,11 +31,32 @@ fn len_to_edge(map: &HashMap<usize, Vec<usize>>, node: usize, from: usize) -> us
         visited.insert(*next);
         // nodes on the edge have 3 neighbours
         if map[&next].len() == 3 {
+            // println!("{node} -> edge: {dist}");
             return dist;
         }
         q.extend(map[&next].iter().map(|n| (dist + 1, n)))
     }
     unreachable!("couldn't find the edge")
+}
+
+fn len_to_node(map: &HashMap<usize, Vec<usize>>, start: usize, finish: usize) -> usize {
+    let mut q = VecDeque::new();
+    let mut visited: HashSet<usize> = HashSet::new();
+
+    q.push_back((0, &start));
+    while let Some((dist, next)) = q.pop_front() {
+        if visited.contains(&next) {
+            continue;
+        }
+        visited.insert(*next);
+        // nodes on the edge have 3 neighbours
+        if *next == finish {
+            // println!("{start} -> {finish}: {dist}");
+            return dist;
+        }
+        q.extend(map[&next].iter().map(|n| (dist + 1, n)))
+    }
+    unreachable!("couldn't find a path {start}->{finish}")
 }
 
 fn equal_paths_to_edges(map: &HashMap<usize, Vec<usize>>, node: usize) -> bool {
@@ -44,20 +66,132 @@ fn equal_paths_to_edges(map: &HashMap<usize, Vec<usize>>, node: usize) -> bool {
     map[&node].iter().map(|n| len_to_edge(map, *n, node)).all_equal()
 }
 
+fn right_turn_offset(ofs: &(i64, i64)) -> (i64, i64) {
+    match ofs {
+        &(1, 0) => (0, 1),
+        &(0, 1) => (-1, 0),
+        &(-1, 0) => (0, -1),
+        &(0, -1) => (1, 0),
+        _ => unreachable!(),
+    }
+}
+
+fn fill_square(map: &HashMap<usize, Vec<usize>>, grid: &mut Grid<usize>, origin: &Coord2d) {
+    let edgelen = map.len().isqrt();
+    if edgelen.is_multiple_of(2) || edgelen.pow(2) != map.len() {
+        panic!("input map must be a square number with odd square root ({})", map.len())
+    }
+    let corners = map
+        .iter()
+        .filter(|(_n, v)| v.len() == 2 || v.len() == 0)
+        .map(|(n, _v)| *n)
+        .collect_vec();
+
+    if edgelen == 1 {
+        grid.set(origin, corners[0]);
+        return;
+    }
+
+    // Choose an arbitrary corner as TL and place it at 0,0, then iterate following an arbitrary edge neighbour
+    // until we hit another corner, and turn right.
+    let mut curpos = origin + &Coord2d { x: 0, y: 0 };
+    let mut curid = corners[0];
+    let mut lastid = 0usize;
+    let mut direction = (1, 0); // right
+    for _ in 0..(edgelen * 4 - 4) {
+        grid.set(&curpos, curid);
+        (lastid, curid) = map[&curid]
+            .iter()
+            .map(|id| (curid, *id))
+            .find(|(_last, id)| map.contains_key(id) && (map[id].len() == 2 || map[id].len() == 3) && *id != lastid)
+            .unwrap();
+        curpos = curpos + &direction;
+        // next is a corner
+        if map[&curid].len() == 2 {
+            direction = right_turn_offset(&direction);
+        }
+    }
+}
+
+fn build_grid(map: &mut HashMap<usize, Vec<usize>>) -> Grid<usize> {
+    let mut grid = Grid::with_shape(map.len().isqrt(), map.len().isqrt(), 0);
+    let mut origin = 0;
+    while !map.is_empty() {
+        fill_square(map, &mut grid, &Coord2d { x: origin, y: origin });
+        origin += 1;
+        map.retain(|k, _v| !grid.data.contains(k));
+        map.iter_mut().for_each(|(_k, v)| v.retain(|k| !grid.data.contains(k)));
+    }
+
+    grid
+}
+
 #[aoc(day6, part1)]
 fn part1(input: &HashMap<usize, Vec<usize>>) -> u64 {
-    *input
-        .iter()
-        .filter(|(_k, v)| v.len() == 4)
-        .map(|(k, _v)| k)
-        .find(|n| equal_paths_to_edges(&input, **n))
-        .inspect(|mid| println!("{mid}"))
-        .unwrap() as u64
+    let centre = input.len().isqrt() as u64 / 2;
+    let mut input = input.clone();
+    let grid = build_grid(&mut input);
+    *grid.get(&(centre, centre)).unwrap() as u64
+}
+
+const PART2_START_POS: [Coord2d; 3] = [
+    Coord2d { x: 47, y: 30 },
+    Coord2d { x: 29, y: 59 },
+    Coord2d { x: 56, y: 35 },
+];
+
+fn coord_transform(grid: &Grid<usize>, c: Coord2d, n: usize) -> Coord2d {
+    let max_x = grid.width() as i64 - 1;
+    let max_y = grid.height() as i64 - 1;
+
+    match n {
+        0 => Coord2d { x: c.x, y: c.y },
+        1 => Coord2d { x: max_x - c.x, y: c.y },
+        2 => Coord2d {
+            x: max_x - c.x,
+            y: max_y - c.y,
+        },
+        3 => Coord2d { x: c.x, y: max_y - c.y },
+
+        // transposed
+        4 => Coord2d { x: c.y, y: c.x },
+        5 => Coord2d { x: max_y - c.y, y: c.x },
+        6 => Coord2d {
+            x: max_y - c.y,
+            y: max_x - c.x,
+        },
+        7 => Coord2d { x: c.y, y: max_x - c.x },
+
+        _ => unreachable!(),
+    }
+}
+
+fn part2_impl(input: &HashMap<usize, Vec<usize>>, start: &[Coord2d], goal: usize) -> String {
+    let mut input = input.clone();
+    let grid = build_grid(&mut input);
+    println!("{grid}");
+    let mut offsets;
+
+    for transform in 0..8 {
+        offsets = start
+            .iter()
+            .enumerate()
+            .map(|(i, c)| c - coord_transform(&grid, grid.find(&(i + 1)).unwrap(), transform))
+            .collect_vec();
+        println!("{transform}:\n{offsets:?}");
+        if offsets.iter().all_equal() {
+            println!("goal: {}", grid.find(&goal).unwrap());
+            let goal_pos = coord_transform(&grid, grid.find(&goal).unwrap(), transform) + offsets[0];
+
+            return format!("{},{}", goal_pos.x, goal_pos.y);
+        }
+    }
+    unreachable!()
 }
 
 #[aoc(day6, part2)]
-fn part2(input: &HashMap<usize, Vec<usize>>) -> u64 {
-    todo!()
+fn part2(input: &HashMap<usize, Vec<usize>>) -> String {
+    part2_impl(input, &PART2_START_POS, 2026)
 }
 
 #[cfg(test)]
@@ -73,6 +207,12 @@ mod tests {
 3-1
 8-3";
 
+    const PART2_EXAMPLE_START_POS: [Coord2d; 3] = [
+        Coord2d { x: 11, y: 20 },
+        Coord2d { x: 10, y: 22 },
+        Coord2d { x: 12, y: 20 },
+    ];
+
     #[rstest]
     #[case(EXAMPLE, 6)]
     fn part1_example(#[case] input: &str, #[case] expected: u64) {
@@ -80,8 +220,8 @@ mod tests {
     }
 
     #[rstest]
-    #[case(EXAMPLE, 0)]
-    fn part2_example(#[case] input: &str, #[case] expected: u64) {
-        assert_eq!(part2(&parse(input)), expected);
+    #[case(EXAMPLE, &PART2_EXAMPLE_START_POS, 7, "12,22")]
+    fn part2_example(#[case] input: &str, #[case] start: &[Coord2d], #[case] goal: usize, #[case] expected: String) {
+        assert_eq!(part2_impl(&parse(input), start, goal).to_string(), expected);
     }
 }
