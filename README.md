@@ -1,6 +1,6 @@
 <!-- AOC TILES BEGIN -->
 <h1 align="center">
-  Advent of Code - 152/562 ⭐
+  Advent of Code - 152/564 ⭐
 </h1>
 <h1 align="center">
   2026 - 12 ⭐ - Rust

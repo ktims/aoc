@@ -76,27 +76,22 @@ fn right_turn_offset(ofs: &(i64, i64)) -> (i64, i64) {
     }
 }
 
-fn fill_square(map: &HashMap<usize, Vec<usize>>, grid: &mut Grid<usize>, origin: &Coord2d) {
+fn fill_square(map: &HashMap<usize, Vec<usize>>, grid: &mut Grid<usize>, start: (usize, usize), origin: &Coord2d) {
     let edgelen = map.len().isqrt();
     if edgelen.is_multiple_of(2) || edgelen.pow(2) != map.len() {
         panic!("input map must be a square number with odd square root ({})", map.len())
     }
-    let corners = map
-        .iter()
-        .filter(|(_n, v)| v.len() == 2 || v.len() == 0)
-        .map(|(n, _v)| *n)
-        .collect_vec();
 
     if edgelen == 1 {
-        grid.set(origin, corners[0]);
+        grid.set(origin, start.0);
         return;
     }
 
     // Choose an arbitrary corner as TL and place it at 0,0, then iterate following an arbitrary edge neighbour
     // until we hit another corner, and turn right.
     let mut curpos = origin + &Coord2d { x: 0, y: 0 };
-    let mut curid = corners[0];
-    let mut lastid = 0usize;
+    let mut curid = start.0;
+    let mut lastid = start.1;
     let mut direction = (1, 0); // right
     for _ in 0..(edgelen * 4 - 4) {
         grid.set(&curpos, curid);
@@ -116,12 +111,33 @@ fn fill_square(map: &HashMap<usize, Vec<usize>>, grid: &mut Grid<usize>, origin:
 fn build_grid(map: &mut HashMap<usize, Vec<usize>>) -> Grid<usize> {
     let mut grid = Grid::with_shape(map.len().isqrt(), map.len().isqrt(), 0);
     let mut origin = 0;
-    while !map.is_empty() {
-        fill_square(map, &mut grid, &Coord2d { x: origin, y: origin });
+    let corners = map
+        .iter()
+        .filter(|(_n, v)| v.len() == 2 || v.len() == 0)
+        .map(|(n, _v)| *n)
+        .collect_vec();
+    let mut start = (corners[0], 0);
+    while map.len() > 1 {
+        fill_square(map, &mut grid, start, &Coord2d { x: origin, y: origin });
+        let start_corner = *map[grid.get(&(origin + 1, origin)).unwrap()]
+            .iter()
+            .find(|n| map[n].len() == 4)
+            .unwrap();
+        let start_exclude = if map.len() == 9 {
+            0
+        } else {
+            *map[grid.get(&(origin, origin + 2)).unwrap()]
+                .iter()
+                .find(|n| map[n].len() == 4)
+                .unwrap()
+        };
+
+        start = (start_corner, start_exclude);
         origin += 1;
         map.retain(|k, _v| !grid.data.contains(k));
         map.iter_mut().for_each(|(_k, v)| v.retain(|k| !grid.data.contains(k)));
     }
+    grid.set(&(origin, origin), *map.keys().next().unwrap());
 
     grid
 }
@@ -169,7 +185,6 @@ fn coord_transform(grid: &Grid<usize>, c: Coord2d, n: usize) -> Coord2d {
 fn part2_impl(input: &HashMap<usize, Vec<usize>>, start: &[Coord2d], goal: usize) -> String {
     let mut input = input.clone();
     let grid = build_grid(&mut input);
-    println!("{grid}");
     let mut offsets;
 
     for transform in 0..8 {
@@ -178,9 +193,7 @@ fn part2_impl(input: &HashMap<usize, Vec<usize>>, start: &[Coord2d], goal: usize
             .enumerate()
             .map(|(i, c)| c - coord_transform(&grid, grid.find(&(i + 1)).unwrap(), transform))
             .collect_vec();
-        println!("{transform}:\n{offsets:?}");
         if offsets.iter().all_equal() {
-            println!("goal: {}", grid.find(&goal).unwrap());
             let goal_pos = coord_transform(&grid, grid.find(&goal).unwrap(), transform) + offsets[0];
 
             return format!("{},{}", goal_pos.x, goal_pos.y);
