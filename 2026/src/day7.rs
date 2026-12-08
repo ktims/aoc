@@ -1,10 +1,10 @@
 use std::{
-    collections::{HashMap, HashSet, VecDeque},
-    iter::{once, repeat_n},
+    collections::{HashMap, VecDeque},
+    iter::once,
 };
 
 use aoc_runner_derive::{aoc, aoc_generator};
-use grid::{AsCoord2d, Coord2d};
+use grid::Coord2d;
 use itertools::Itertools;
 use linalg::Matrix;
 use num::Complex;
@@ -15,7 +15,6 @@ enum Instruction {
     Exact(i64, i64),
     Offset(String, (i64, i64)), // Can hold Inverse as well with the same semantics
     Between(String, String),
-    Opposite(String, String), // Inverse of Between, ie. A is between B and C -> B is opposite C through A
 }
 
 impl Instruction {
@@ -24,7 +23,6 @@ impl Instruction {
             Self::Exact(_, _) => vec![],
             Self::Offset(a, _) => vec![a],
             Self::Between(a, b) => vec![a, b],
-            Self::Opposite(a, b) => vec![a, b],
         }
     }
 }
@@ -64,7 +62,7 @@ fn parse_instruction(line: &str) -> (String, Instruction) {
     }
 }
 
-#[aoc_generator(day7, part1)]
+#[aoc_generator(day7, part1, Dumb)]
 fn parse(input: &str) -> HashMap<String, Instruction> {
     let mut locations = HashMap::new();
     for inst in input.lines() {
@@ -73,9 +71,9 @@ fn parse(input: &str) -> HashMap<String, Instruction> {
     }
     locations
 }
-#[aoc_generator(day7, part2)]
+#[aoc_generator(day7)]
 fn parse2(input: &str) -> Vec<(String, Instruction)> {
-    input.lines().map(|l| parse_instruction(l)).collect()
+    input.lines().map(parse_instruction).collect()
 }
 
 fn find_item(instructions: &HashMap<String, Instruction>, target: &str) -> Coord2d {
@@ -83,12 +81,10 @@ fn find_item(instructions: &HashMap<String, Instruction>, target: &str) -> Coord
     let mut locations = HashMap::new();
     q.push_back(target);
     while let Some(next) = q.pop_front() {
-        println!("trying to find {next}");
         let deps = instructions[next].deps();
         let unresolved = deps.into_iter().filter(|k| !locations.contains_key(*k)).collect_vec();
         let unresolved_count = unresolved.len();
         for k in unresolved {
-            println!(" adding dep {k}");
             q.push_front(k);
         }
         if unresolved_count > 0 {
@@ -109,10 +105,6 @@ fn find_item(instructions: &HashMap<String, Instruction>, target: &str) -> Coord
                             y: (pos.0.y + pos.1.y) / 2,
                         }
                     }
-                    Instruction::Opposite(a, b) => {
-                        let pos = (locations[a], locations[b]);
-                        pos.1 - (pos.0 - pos.1)
-                    }
                 },
             );
         }
@@ -120,90 +112,22 @@ fn find_item(instructions: &HashMap<String, Instruction>, target: &str) -> Coord
     locations[target]
 }
 
-fn find_item2(instructions: &HashMap<String, Vec<Instruction>>, target: &str) -> Coord2d {
-    let mut q = VecDeque::new();
-    let mut locations = HashMap::new();
-
-    let mut waiting = HashMap::new();
-    // key: dep value: waiters
-    let mut waiting_deps = HashMap::new();
-    q.push_back(target);
-
-    while let Some(next) = q.pop_front() {
-        println!("trying to find {next} known: {}", locations.len());
-
-        for inst in &instructions[next] {
-            if waiting.contains_key(inst) {
-                continue;
-            }
-
-            let deps = inst.deps();
-            let unresolved = deps.into_iter().filter(|k| !locations.contains_key(*k)).collect_vec();
-            let unresolved_len = unresolved.len();
-
-            if unresolved_len > 0 {
-                waiting.insert(inst, next);
-                for dep in unresolved {
-                    q.push_front(dep);
-                    waiting_deps.entry(dep).or_insert(vec![]).push(inst);
-                    println!("{inst:?} waiting for {}", dep);
-                    println!("{dep} blocking {:?}", waiting_deps[dep]);
-                }
-
-                continue;
-            }
-
-            locations.insert(
-                next.to_owned(),
-                match inst {
-                    Instruction::Exact(x, y) => Coord2d { x: *x, y: *y },
-                    Instruction::Offset(k, ofs) => {
-                        let pos: Coord2d = locations[k];
-                        pos + ofs
-                    }
-                    Instruction::Between(a, b) => {
-                        let pos = (locations[a], locations[b]);
-                        Coord2d {
-                            x: (pos.0.x + pos.1.x) / 2,
-                            y: (pos.0.y + pos.1.y) / 2,
-                        }
-                    }
-                    Instruction::Opposite(a, b) => {
-                        let pos = (locations[a], locations[b]);
-                        pos.1 - (pos.0 - pos.1)
-                    }
-                },
-            );
-            if let Some(dependents) = waiting_deps.get(next) {
-                for dependent in dependents {
-                    // Can be more precise here, but this should be okay and just requeue them again right away until
-                    // we find something new
-                    if waiting.contains_key(dependent) {
-                        q.push_back(waiting[dependent]);
-                        waiting.remove(dependent);
-                    }
-                }
-            }
-            waiting_deps.remove(next);
-        }
-        if locations.contains_key(target) {
-            return locations[target];
-        }
-    }
-    locations[target]
-}
-
-#[aoc(day7, part1)]
+#[aoc(day7, part1, Dumb)]
 fn part1(instructions: &HashMap<String, Instruction>) -> String {
     let location = find_item(instructions, "SHOVEL");
     format!("{},{}", location.x, location.y)
 }
 
+#[aoc(day7, part1, Linalg)]
+fn part1_linalg(instructions: &[(String, Instruction)]) -> String {
+    part2_impl(instructions, "SHOVEL")
+}
+
 #[aoc(day7, part2)]
-fn part2(instructions: &Vec<(String, Instruction)>) -> String {
+fn part2(instructions: &[(String, Instruction)]) -> String {
     part2_impl(instructions, "X")
 }
-fn part2_impl(instructions: &Vec<(String, Instruction)>, target: &str) -> String {
+fn part2_impl(instructions: &[(String, Instruction)], target: &str) -> String {
     let variables: HashMap<&str, usize> = instructions
         .iter()
         .flat_map(|(var, inst)| inst.deps().into_iter().chain(once(var.as_str())))
@@ -211,12 +135,6 @@ fn part2_impl(instructions: &Vec<(String, Instruction)>, target: &str) -> String
         .enumerate()
         .map(|(i, v)| (v, i))
         .collect();
-
-    println!(
-        "variables: {} instructions (equations): {}",
-        variables.len(),
-        instructions.len()
-    );
 
     let mut mat: Matrix<Complex<f64>> = Matrix::new(instructions.len(), variables.len() + 1);
     let result_col = variables.len();
@@ -250,7 +168,6 @@ fn part2_impl(instructions: &Vec<(String, Instruction)>, target: &str) -> String
                 mat.set(row, variables[a.as_str()], Complex { re: 1., im: 0. });
                 mat.set(row, variables[b.as_str()], Complex { re: 1., im: 0. })
             }
-            _ => unreachable!(),
         }
     }
     let results = mat.gaussian_elimination();
@@ -276,6 +193,11 @@ D is between E and B";
     #[case(EXAMPLE, "10185,13797")]
     fn part1_example(#[case] input: &str, #[case] expected: &str) {
         assert_eq!(part1(&parse(input)), expected);
+    }
+    #[rstest]
+    #[case(EXAMPLE, "10185,13797")]
+    fn part1_example_linalg(#[case] input: &str, #[case] expected: &str) {
+        assert_eq!(part1_linalg(&parse2(input)), expected)
     }
     #[rstest]
     #[case(EXAMPLE, "10185,13797")]

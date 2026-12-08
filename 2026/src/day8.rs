@@ -1,5 +1,4 @@
 use aoc_runner_derive::{aoc, aoc_generator};
-use indicatif::ProgressBar;
 use itertools::Itertools;
 
 struct PassPasswordWordGen {

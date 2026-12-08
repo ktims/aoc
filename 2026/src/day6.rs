@@ -1,12 +1,12 @@
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::HashMap;
 
 use aoc_runner_derive::{aoc, aoc_generator};
-use grid::{AsCoord2d, Coord2d, Grid};
+use grid::{Coord2d, Grid};
 use itertools::Itertools;
 
 #[aoc_generator(day6)]
 fn parse(input: &str) -> HashMap<usize, Vec<usize>> {
-    let connections = input.lines().into_iter().flat_map(|l| {
+    let connections = input.lines().flat_map(|l| {
         let (lhs, rhs) = l.split_once('-').unwrap();
         let origin = lhs.parse::<usize>().unwrap();
         rhs.split(',').map(move |n| (origin, n.parse::<usize>().unwrap()))
@@ -20,58 +20,12 @@ fn parse(input: &str) -> HashMap<usize, Vec<usize>> {
     lights
 }
 
-fn len_to_edge(map: &HashMap<usize, Vec<usize>>, node: usize, from: usize) -> usize {
-    let mut q = VecDeque::new();
-    let mut visited: HashSet<usize> = HashSet::from_iter(vec![from].into_iter());
-    q.extend(map[&node].iter().map(|n| (0, n)));
-    while let Some((dist, next)) = q.pop_front() {
-        if visited.contains(next) {
-            continue;
-        }
-        visited.insert(*next);
-        // nodes on the edge have 3 neighbours
-        if map[&next].len() == 3 {
-            // println!("{node} -> edge: {dist}");
-            return dist;
-        }
-        q.extend(map[&next].iter().map(|n| (dist + 1, n)))
-    }
-    unreachable!("couldn't find the edge")
-}
-
-fn len_to_node(map: &HashMap<usize, Vec<usize>>, start: usize, finish: usize) -> usize {
-    let mut q = VecDeque::new();
-    let mut visited: HashSet<usize> = HashSet::new();
-
-    q.push_back((0, &start));
-    while let Some((dist, next)) = q.pop_front() {
-        if visited.contains(&next) {
-            continue;
-        }
-        visited.insert(*next);
-        // nodes on the edge have 3 neighbours
-        if *next == finish {
-            // println!("{start} -> {finish}: {dist}");
-            return dist;
-        }
-        q.extend(map[&next].iter().map(|n| (dist + 1, n)))
-    }
-    unreachable!("couldn't find a path {start}->{finish}")
-}
-
-fn equal_paths_to_edges(map: &HashMap<usize, Vec<usize>>, node: usize) -> bool {
-    if map[&node].len() != 4 {
-        return false;
-    }
-    map[&node].iter().map(|n| len_to_edge(map, *n, node)).all_equal()
-}
-
 fn right_turn_offset(ofs: &(i64, i64)) -> (i64, i64) {
-    match ofs {
-        &(1, 0) => (0, 1),
-        &(0, 1) => (-1, 0),
-        &(-1, 0) => (0, -1),
-        &(0, -1) => (1, 0),
+    match *ofs {
+        (1, 0) => (0, 1),
+        (0, 1) => (-1, 0),
+        (-1, 0) => (0, -1),
+        (0, -1) => (1, 0),
         _ => unreachable!(),
     }
 }
@@ -89,7 +43,7 @@ fn fill_square(map: &HashMap<usize, Vec<usize>>, grid: &mut Grid<usize>, start: 
 
     // Choose an arbitrary corner as TL and place it at 0,0, then iterate following an arbitrary edge neighbour
     // until we hit another corner, and turn right.
-    let mut curpos = origin + &Coord2d { x: 0, y: 0 };
+    let mut curpos = origin + Coord2d { x: 0, y: 0 };
     let mut curid = start.0;
     let mut lastid = start.1;
     let mut direction = (1, 0); // right
@@ -100,7 +54,7 @@ fn fill_square(map: &HashMap<usize, Vec<usize>>, grid: &mut Grid<usize>, start: 
             .map(|id| (curid, *id))
             .find(|(_last, id)| map.contains_key(id) && (map[id].len() == 2 || map[id].len() == 3) && *id != lastid)
             .unwrap();
-        curpos = curpos + &direction;
+        curpos = curpos + direction;
         // next is a corner
         if map[&curid].len() == 2 {
             direction = right_turn_offset(&direction);
@@ -113,7 +67,7 @@ fn build_grid(map: &mut HashMap<usize, Vec<usize>>) -> Grid<usize> {
     let mut origin = 0;
     let corners = map
         .iter()
-        .filter(|(_n, v)| v.len() == 2 || v.len() == 0)
+        .filter(|(_n, v)| v.len() == 2 || v.is_empty())
         .map(|(n, _v)| *n)
         .collect_vec();
     let mut start = (corners[0], 0);

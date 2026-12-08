@@ -1,6 +1,6 @@
 use std::{fmt::Display, iter::repeat_n};
 
-use num_traits::{Num, NumOps, Signed};
+use num_traits::{Num, NumOps};
 
 /// A matrix primarily to be used for linear algebra problems
 pub struct Matrix<T> {
