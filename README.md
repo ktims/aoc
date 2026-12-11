@@ -1,9 +1,9 @@
 <!-- AOC TILES BEGIN -->
 <h1 align="center">
-  Advent of Code - 159/572 ⭐
+  Advent of Code - 160/572 ⭐
 </h1>
 <h1 align="center">
-  2026 - 19 ⭐ - Rust
+  2026 - 20 ⭐ - Rust
 </h1>
 <a href="2026/src/day1.rs">
   <img src=".aoc_tiles/tiles/2026/01.png" width="200">
