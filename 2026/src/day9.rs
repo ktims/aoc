@@ -1,4 +1,4 @@
-use std::{collections::BinaryHeap, fmt::Display};
+use std::fmt::Display;
 
 use aoc_runner_derive::{aoc, aoc_generator};
 use grid::{AsCoord2d, Coord2d, Grid};
@@ -72,9 +72,6 @@ impl Direction {
     fn pos_forward(&self, c: &Coord2d) -> Coord2d {
         c + self.ofs()
     }
-    fn pos_back(&self, c: &Coord2d) -> Coord2d {
-        c + self.inv().ofs()
-    }
     fn ofs(&self) -> Coord2d {
         match self {
             Self::Left => (-1, 0).to_coord(),
@@ -135,7 +132,7 @@ impl Display for Direction {
 // and that all cardinal neighbours have a compatible boundary.
 fn compatible(g: &Grid<u8>, pos: &Coord2d, c: u8) -> bool {
     let (a, b) = Direction::valid(c);
-    let ends = [a.pos_forward(&pos), b.pos_forward(&pos)];
+    let ends = [a.pos_forward(pos), b.pos_forward(pos)];
     ends.iter().all(|end| g.is_valid(end))
         && g.cardinal_iter(pos).all(|n| {
             let opens_here = ends.contains(&n.pos);
@@ -153,10 +150,7 @@ fn compatible(g: &Grid<u8>, pos: &Coord2d, c: u8) -> bool {
 
 // compatible traces at position
 fn possibilities(g: &Grid<u8>, pos: &Coord2d) -> Vec<u8> {
-    OPTIONS
-        .into_iter()
-        .filter(|trace| compatible(g, &pos, *trace))
-        .collect()
+    OPTIONS.into_iter().filter(|trace| compatible(g, pos, *trace)).collect()
 }
 
 fn loop_length(g: &Grid<u8>, start: Coord2d) -> usize {
@@ -191,7 +185,7 @@ fn least_possibilities(g: &Grid<u8>) -> Option<(Coord2d, Vec<u8>)> {
     for i in g.item_iter().filter(|i| *i.value == b'.') {
         let poss = possibilities(g, &i.pos);
         // not done and not possible
-        if poss.len() == 0 {
+        if poss.is_empty() {
             return None;
         }
         // 1 will always be the minimum so return early
@@ -260,7 +254,7 @@ fn part1(g: &Grid<u8>) -> u64 {
 fn part2(g: &Grid<u8>) -> u64 {
     let mut g = g.to_owned();
     repair_damage(&mut g);
-    g = close_loop(&mut g);
+    g = close_loop(&g);
 
     score_pcb(&g)
 }
