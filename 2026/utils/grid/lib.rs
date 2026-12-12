@@ -648,6 +648,23 @@ impl Display for Grid<bool> {
     }
 }
 
+impl Display for Grid<Option<usize>> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        let maxlen = (self.data.iter().max().unwrap_or(&None).unwrap_or(0).ilog10() + 1) as usize + 1;
+        for y in 0..self.height() {
+            for x in 0..self.width() {
+                if let Some(n) = self.get(&(x as i64, y as i64)).unwrap() {
+                    f.write_fmt(format_args!("{:maxlen$}", *n))?;
+                } else {
+                    f.write_fmt(format_args!("{:maxlen$}", " "))?;
+                }
+            }
+            f.write_char('\n')?;
+        }
+        f.write_char('\n')
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
